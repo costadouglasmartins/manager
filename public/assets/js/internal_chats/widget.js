@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     teamCount: document.getElementById("internalChatTeamCount"),
     refresh: document.getElementById("internalChatRefresh"),
     threadIdentity: document.getElementById("internalChatThreadIdentity"),
+    call: document.getElementById("internalChatCall"),
     back: document.getElementById("internalChatBack"),
     messages: document.getElementById("internalChatMessages"),
     typing: document.getElementById("internalChatTyping"),
@@ -440,6 +441,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function render() {
+    const canCall = state.activeChat?.chat_type === "direct" && state.activeChat.status === "active";
+    elements.call.hidden = !canCall;
+    elements.call.dataset.voiceCallChatId = canCall ? String(state.activeChat.id) : "";
     renderHeader();
     renderUserList();
     renderMessages();

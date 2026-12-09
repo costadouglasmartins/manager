@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     panel: document.getElementById("supportWidgetPanel"),
     supportPane: document.getElementById("supportWidgetSupportPane"),
     threadIdentity: document.getElementById("supportWidgetThreadIdentity"),
+    call: document.getElementById("supportWidgetCall"),
     back: document.getElementById("supportWidgetBack"),
     chatList: document.getElementById("supportWidgetChatList"),
     chatsCount: document.getElementById("supportWidgetChatsCount"),
@@ -305,8 +306,8 @@ document.addEventListener("DOMContentLoaded", () => {
       writeStoredValue(storageKeys.panel, isOpen ? "open" : "closed");
     }
 
-    if (isOpen && shouldFocus && !coarsePointerQuery.matches && !elements.input.disabled) {
-      elements.input.focus();
+    if (isOpen && shouldFocus && !elements.supportPane.hidden && isConversationVisible()) {
+      focusInput();
     }
 
     root.dispatchEvent(new CustomEvent("chat:visibility"));
@@ -407,6 +408,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const chat = viewedChat();
+    const canCall = chat?.status === "open" && Number(chat.attendant_user_id) > 0
+      && Number(chat.attendant_user_id) !== currentUserId();
+    elements.call.hidden = !canCall;
+    elements.call.dataset.voiceCallChatId = canCall ? String(chat.id) : "";
     const name = attendantName(chat);
     let status = "offline";
     let avatar = '<i class="bi bi-headset"></i>';
@@ -834,11 +839,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (elements.back) {
-    elements.back.addEventListener("click", () => setCompactThreadOpen(false));
+    elements.back.addEventListener("click", () => {
+      setCompactThreadOpen(false);
+      const selectedChat = elements.chatList.querySelector(".chat-person.is-active");
+      (selectedChat || elements.newChat)?.focus();
+    });
   }
 
-  // Leaving the compact layout shows both columns; coming back starts at the list.
-  const onCompactChange = () => setCompactThreadOpen(false);
+  const onCompactChange = () => {
+    if (compactQuery.matches) {
+      setCompactThreadOpen(true);
+    } else {
+      scheduleReadAcknowledgement();
+    }
+  };
   if (typeof compactQuery.addEventListener === "function") {
     compactQuery.addEventListener("change", onCompactChange);
   } else if (typeof compactQuery.addListener === "function") {
@@ -883,6 +897,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const shouldResetPanel = root.dataset.resetPanel === "true";
+  setCompactThreadOpen(true);
   setPanelOpen(!shouldResetPanel && readStoredValue(storageKeys.panel) === "open", shouldResetPanel, false);
 
   refreshBootstrap().catch(() => {
