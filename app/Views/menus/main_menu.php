@@ -60,74 +60,58 @@ $renderMenuItems = static function (array $menuItems) use (&$renderMenuItems): v
       <!-- Usuário -->
       <ul class="navbar-nav app-navbar-nav mb-2 mb-lg-0">
         <li class="nav-item dropdown me-lg-3">
-          <a class="nav-link dropdown-toggle app-nav-link d-flex align-items-center" href="#" id="accountMenu" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-            <i class="bi bi-person-circle me-2"></i>
+          <a class="nav-link dropdown-toggle app-nav-link d-flex align-items-center" href="#" id="accountMenu" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Menu da conta">
+            <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
           </a>
           <ul class="dropdown-menu dropdown-menu-end app-account-menu" aria-labelledby="accountMenu">
-            <!--
-            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Perfil</a></li>
-            <li><hr class="dropdown-divider" /></li>
-            <li><a class="dropdown-item text-danger" href="<?= ('permission'); ?>"><i class="bi bi-box-arrow-right me-2"></i>Permissões</a></li>
-            -->
             <?php if ($isAuthenticated): ?>
               <?php
-              $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
-              $presenceLabels = [
-                'online' => 'Online',
-                'away' => 'Ausente',
-                'busy' => 'Ocupado',
-                'offline' => 'Offline',
+              $presenceOptions = [
+                'online' => ['label' => 'Disponível', 'description' => 'Pronto para atender'],
+                'away' => ['label' => 'Ausente', 'description' => 'Volto em breve'],
+                'busy' => ['label' => 'Ocupado', 'description' => 'Evitar novas interrupções'],
+                'offline' => ['label' => 'Offline', 'description' => 'Fora de atendimento'],
               ];
-              $currentPresenceLabel = $presenceLabels[$currentPresenceStatus] ?? $presenceLabels['offline'];
+              $presenceStatuses = \App\Services\UserPresenceService::statuses();
+              $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
+              $currentPresenceLabel = $presenceOptions[$currentPresenceStatus]['label'] ?? $presenceOptions['offline']['label'];
               ?>
-              <li class="app-account-summary">
-                <span class="app-account-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
-                <span class="app-account-identity">
-                  <span class="app-account-eyebrow">Minha conta</span>
-                  <strong title="<?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?></strong>
-                </span>
-              </li>
-              <li><hr class="dropdown-divider app-account-divider" /></li>
               <li class="app-presence-panel" data-user-presence data-status-url="<?= url('user_presence/status'); ?>" aria-busy="false">
                 <div class="app-presence-header">
                   <div>
-                    <span class="app-presence-title"><i class="bi bi-broadcast-pin" aria-hidden="true"></i> Presença</span>
-                    <span class="app-presence-description">Como sua equipe vê você</span>
+                    <span class="app-presence-title">Presença</span>
+                    <strong data-user-presence-label><?= htmlspecialchars($currentPresenceLabel, ENT_QUOTES, 'UTF-8'); ?></strong>
                   </div>
-                  <span class="badge app-presence-current <?= htmlspecialchars((string) ($userPresence['class'] ?? 'text-bg-secondary'), ENT_QUOTES, 'UTF-8'); ?>" data-user-presence-badge>
-                    <i class="bi <?= htmlspecialchars((string) ($userPresence['icon'] ?? 'bi-circle'), ENT_QUOTES, 'UTF-8'); ?> app-presence-current-icon" data-user-presence-icon aria-hidden="true"></i>
-                    <span data-user-presence-label><?= htmlspecialchars($currentPresenceLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                  <span class="badge app-presence-current <?= htmlspecialchars((string) ($userPresence['class'] ?? 'text-bg-secondary'), ENT_QUOTES, 'UTF-8'); ?>" data-user-presence-badge aria-hidden="true">
+                    <i class="bi <?= htmlspecialchars((string) ($userPresence['icon'] ?? 'bi-circle'), ENT_QUOTES, 'UTF-8'); ?> app-presence-current-icon" data-user-presence-icon></i>
                   </span>
                 </div>
                 <div class="app-presence-options" role="group" aria-label="Alterar status de presença">
-                  <button class="app-presence-option app-presence-option-online<?= $currentPresenceStatus === 'online' ? ' is-active' : ''; ?>" type="button" aria-pressed="<?= $currentPresenceStatus === 'online' ? 'true' : 'false'; ?>" data-user-presence-status="online" data-user-presence-name="Online">
-                    <span class="app-presence-option-icon"><i class="bi bi-circle-fill" aria-hidden="true"></i></span>
-                    <span class="app-presence-option-copy"><strong>Online</strong><small>Disponível</small></span>
-                    <i class="bi bi-check-lg app-presence-option-check" aria-hidden="true"></i>
-                  </button>
-                  <button class="app-presence-option app-presence-option-away<?= $currentPresenceStatus === 'away' ? ' is-active' : ''; ?>" type="button" aria-pressed="<?= $currentPresenceStatus === 'away' ? 'true' : 'false'; ?>" data-user-presence-status="away" data-user-presence-name="Ausente">
-                    <span class="app-presence-option-icon"><i class="bi bi-clock-fill" aria-hidden="true"></i></span>
-                    <span class="app-presence-option-copy"><strong>Ausente</strong><small>Volto em breve</small></span>
-                    <i class="bi bi-check-lg app-presence-option-check" aria-hidden="true"></i>
-                  </button>
-                  <button class="app-presence-option app-presence-option-busy<?= $currentPresenceStatus === 'busy' ? ' is-active' : ''; ?>" type="button" aria-pressed="<?= $currentPresenceStatus === 'busy' ? 'true' : 'false'; ?>" data-user-presence-status="busy" data-user-presence-name="Ocupado">
-                    <span class="app-presence-option-icon"><i class="bi bi-dash-circle-fill" aria-hidden="true"></i></span>
-                    <span class="app-presence-option-copy"><strong>Ocupado</strong><small>Evitar interrupções</small></span>
-                    <i class="bi bi-check-lg app-presence-option-check" aria-hidden="true"></i>
-                  </button>
-                  <button class="app-presence-option app-presence-option-offline<?= $currentPresenceStatus === 'offline' ? ' is-active' : ''; ?>" type="button" aria-pressed="<?= $currentPresenceStatus === 'offline' ? 'true' : 'false'; ?>" data-user-presence-status="offline" data-user-presence-name="Offline">
-                    <span class="app-presence-option-icon"><i class="bi bi-circle" aria-hidden="true"></i></span>
-                    <span class="app-presence-option-copy"><strong>Offline</strong><small>Desconectado</small></span>
-                    <i class="bi bi-check-lg app-presence-option-check" aria-hidden="true"></i>
-                  </button>
+                  <?php foreach ($presenceOptions as $status => $option): ?>
+                    <?php
+                    $isActivePresence = $currentPresenceStatus === $status;
+                    $statusKey = htmlspecialchars($status, ENT_QUOTES, 'UTF-8');
+                    $optionLabel = htmlspecialchars($option['label'], ENT_QUOTES, 'UTF-8');
+                    $optionIcon = htmlspecialchars($presenceStatuses[$status]['icon'], ENT_QUOTES, 'UTF-8');
+                    ?>
+                    <button class="app-presence-option app-presence-option-<?= $statusKey; ?><?= $isActivePresence ? ' is-active' : ''; ?>" type="button" aria-pressed="<?= $isActivePresence ? 'true' : 'false'; ?>" data-user-presence-status="<?= $statusKey; ?>" data-user-presence-name="<?= $optionLabel; ?>">
+                      <span class="app-presence-option-icon"><i class="bi <?= $optionIcon; ?>" aria-hidden="true"></i></span>
+                      <span class="app-presence-option-copy">
+                        <strong><?= $optionLabel; ?></strong>
+                        <small><?= htmlspecialchars($option['description'], ENT_QUOTES, 'UTF-8'); ?></small>
+                      </span>
+                      <i class="bi bi-check2 app-presence-option-check" aria-hidden="true"></i>
+                    </button>
+                  <?php endforeach; ?>
                 </div>
                 <span class="app-presence-feedback" data-user-presence-feedback role="status" aria-live="polite"></span>
               </li>
               <li><hr class="dropdown-divider app-account-divider" /></li>
-              <li><a class="dropdown-item app-account-action" href="<?= url('user/edit/' . (int) ($managerUser['id'] ?? 0)); ?>"><i class="bi bi-person-lines-fill"></i><span>Meus dados</span></a></li>
-              <li><a class="dropdown-item app-account-action app-account-action-danger" href="<?= url('user/logout'); ?>" onclick="return confirm('Tem certeza que deseja sair?');"><i class="bi bi-box-arrow-right"></i><span>Encerrar sessão</span></a></li>
+              <li><a class="dropdown-item app-account-action" href="<?= url('user/edit/' . (int) ($managerUser['id'] ?? 0)); ?>"><i class="bi bi-person-lines-fill" aria-hidden="true"></i>Meus dados</a></li>
+              <li><hr class="dropdown-divider app-account-divider" /></li>
+              <li><a class="dropdown-item app-account-action" href="<?= url('user/logout'); ?>" onclick="return confirm('Tem certeza que deseja sair?');"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair da conta</a></li>
             <?php else: ?>
-              <li><a class="dropdown-item" href="<?= url('user/login'); ?>">Entrar</a></li>
+              <li><a class="dropdown-item app-account-action" href="<?= url('user/login'); ?>">Entrar</a></li>
             <?php endif; ?>
           </ul>
         </li>
