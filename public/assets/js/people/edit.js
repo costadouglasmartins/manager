@@ -1100,7 +1100,7 @@
     setFieldValue(personNameInput, "");
     setFieldValue(personFantasyInput, "");
     setFieldValue(personTypeSelect, "");
-    // Uncheck every role and let the employee card hide/disable itself
+    // Uncheck every role.
     personRoleInputs.forEach(function (input) {
       if (input.checked) {
         input.checked = false;
@@ -1108,11 +1108,6 @@
       }
     });
 
-    // Reset the employee fields to their defaults (selects without default are emptied)
-    form.querySelectorAll("[data-employee-draft]").forEach(function (field) {
-      const key = field.getAttribute("data-employee-draft");
-      setFieldValue(field, key === "employment_type" ? "clt" : (key === "status" ? "active" : ""));
-    });
     setFieldValue(personDocumentInput, "");
     setFieldValue(personBirthdateInput, "");
     setFieldValue(personActiveSelect, "");

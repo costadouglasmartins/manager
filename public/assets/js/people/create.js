@@ -91,7 +91,7 @@
             });
         }
 
-      // Accepts an array or a legacy CSV string and syncs the dependent employee card.
+      // Accepts an array or a legacy CSV string.
       function setRoleValues(roles)
         {
           const list = Array.isArray(roles) ? roles : String(roles || "").split(",");
@@ -109,49 +109,6 @@
                 {
                   input.dispatchEvent(new Event("change", {bubbles: true}));
                 }
-            });
-        }
-
-      // Collects the "Dados do funcionário" fields tagged with data-employee-draft.
-      function collectEmployeeDraft()
-        {
-          const data = {};
-
-          form.querySelectorAll("[data-employee-draft]").forEach(function (field)
-            {
-              data[field.getAttribute("data-employee-draft")] = field.value;
-            });
-
-          return data;
-        }
-
-      function restoreEmployeeDraft(data)
-        {
-          if (!data || typeof data !== "object")
-            {
-              return;
-            }
-
-          form.querySelectorAll("[data-employee-draft]").forEach(function (field)
-            {
-              const key = field.getAttribute("data-employee-draft");
-
-              if (Object.prototype.hasOwnProperty.call(data, key))
-                {
-                  setFieldValue(field, data[key]);
-                }
-            });
-        }
-
-      // Defaults used when the form is cleared (selects without a default are emptied).
-      function resetEmployeeFields()
-        {
-          const defaults = {employment_type: "clt", status: "active"};
-
-          form.querySelectorAll("[data-employee-draft]").forEach(function (field)
-            {
-              const key = field.getAttribute("data-employee-draft");
-              setFieldValue(field, Object.prototype.hasOwnProperty.call(defaults, key) ? defaults[key] : "");
             });
         }
 
@@ -214,7 +171,6 @@
               document: getFieldValue(personDocumentInput),
               birthdate: getFieldValue(personBirthdateInput)
             },
-            employee: collectEmployeeDraft(),
             create_user: getFieldValue(createUserSelect),
             user: {
               active: getFieldValue(userActiveSelect),
@@ -326,7 +282,6 @@
           assignDraftField(personFantasyInput, person, "fantasy");
           assignDraftField(personTypeSelect, person, "type");
           setRoleValues(person.role);
-          restoreEmployeeDraft(draft.employee);
           assignDraftField(personDocumentInput, person, "document");
           assignDraftField(personBirthdateInput, person, "birthdate");
           assignDraftField(createUserSelect, draft, "create_user");
@@ -1698,7 +1653,7 @@
           setFieldValue(personFantasyInput, "");
           setFieldValue(personTypeSelect, "");
           setRoleValues([]);
-          resetEmployeeFields();
+
           setFieldValue(personDocumentInput, "");
           setFieldValue(personBirthdateInput, "");
           setFieldValue(userUsernameInput, "");
