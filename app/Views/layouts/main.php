@@ -22,7 +22,7 @@ $userPresence = is_array($userPresence) ? $userPresence : \App\Services\UserPres
   <link rel="stylesheet" href="/manager_assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/manager_assets/bootstrap/images/bootstrap-icons.min.css">
   <link rel="stylesheet" href="<?= url('assets/css/main.css?v=13'); ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=5'); ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
   <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/images/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/images/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/manager_assets/bootstrap/images/favicon-16x16.png">

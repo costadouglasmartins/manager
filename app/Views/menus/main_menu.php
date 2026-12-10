@@ -65,6 +65,10 @@ $renderMenuItems = static function (array $menuItems) use (&$renderMenuItems): v
           </a>
           <ul class="dropdown-menu dropdown-menu-end app-account-menu" aria-labelledby="accountMenu">
             <?php if ($isAuthenticated): ?>
+              <li class="app-account-identity">
+                <strong><?= htmlspecialchars((string) ($managerUser['name'] ?? $managerUser['username'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
+              </li>
+              <li><hr class="dropdown-divider app-account-divider" /></li>
               <?php
               $presenceOptions = [
                 'online' => ['label' => 'Disponível', 'description' => 'Pronto para atender'],
