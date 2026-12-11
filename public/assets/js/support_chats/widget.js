@@ -23,7 +23,6 @@ document.addEventListener("DOMContentLoaded", () => {
     back: document.getElementById("supportWidgetBack"),
     chatList: document.getElementById("supportWidgetChatList"),
     chatsCount: document.getElementById("supportWidgetChatsCount"),
-    newChat: document.getElementById("supportWidgetNewChat"),
     messages: document.getElementById("supportWidgetMessages"),
     typing: document.getElementById("supportWidgetTyping"),
     notice: document.getElementById("supportWidgetNotice"),
@@ -387,18 +386,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // A closed chat is read-only: the field and Enviar stay disabled. A new
-  // atendimento starts from "+" in the list (or the open chat's row).
+  // A closed chat is read-only: the field and Enviar stay disabled.
   function renderComposer() {
     const readOnly = isReadOnly();
 
     elements.input.disabled = readOnly;
     elements.input.setAttribute("placeholder", readOnly ? "Atendimento finalizado." : defaultPlaceholder);
     elements.sendButton.disabled = readOnly;
-
-    if (elements.newChat) {
-      elements.newChat.hidden = Boolean(activeChat());
-    }
   }
 
   // The panel header names the support chat on screen.
@@ -834,15 +828,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  if (elements.newChat) {
-    elements.newChat.addEventListener("click", () => showActiveChat());
-  }
-
   if (elements.back) {
     elements.back.addEventListener("click", () => {
       setCompactThreadOpen(false);
       const selectedChat = elements.chatList.querySelector(".chat-person.is-active");
-      (selectedChat || elements.newChat)?.focus();
+      (selectedChat || elements.toggle).focus();
     });
   }
 

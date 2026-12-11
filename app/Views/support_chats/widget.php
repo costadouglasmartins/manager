@@ -88,9 +88,6 @@ unset($_SESSION['manager']['reset_chat_panel']);
           <div class="chat-section-header">
             <strong id="supportWidgetChatsTitle" title="Atendimentos do último mês">Atendimentos</strong>
             <span class="chat-section-count" id="supportWidgetChatsCount"></span>
-            <button class="btn btn-outline-primary btn-sm" id="supportWidgetNewChat" type="button" hidden>
-              <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo atendimento
-            </button>
           </div>
           <div class="chat-people-list" id="supportWidgetChatList"></div>
         </aside>
@@ -141,5 +138,5 @@ $voiceCallTenantId = (int) (\App\Core\TenantContext::tenant()['id'] ?? 0);
 $voiceCallAssets = getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets';
 require $voiceCallAssets . '/voice_call/panel.php';
 ?>
-<script src="<?= url('assets/js/support_chats/widget.js?v=18'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/widget.js?v=19'); ?>"></script>
 <script src="<?= url('assets/js/internal_chats/widget.js?v=10'); ?>"></script>
