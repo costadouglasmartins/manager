@@ -72,6 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const unreadCounts = { support: 0, internal: 0 };
 
+  const messageScroller = window.ManagerChatAudio.createMessageScroller(elements.messages);
   const audioRecorder = window.ManagerChatAudio.create({
     form: elements.form,
     context: () => ({ channel: "internal", chatId: state.activeChatId,
@@ -128,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
     shell.classList.toggle("has-internal-thread", state.compactThreadOpen);
 
     if (state.compactThreadOpen) {
-      elements.messages.scrollTop = elements.messages.scrollHeight;
+      messageScroller.scrollToBottom();
       markVisibleMessagesSeen();
     }
   }
@@ -619,10 +620,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const container = elements.messages;
     const isSameChat = state.renderedChatId === state.activeChatId;
-    const wasNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 60;
-    const shouldScroll = !isSameChat || wasNearBottom || state.forceScrollToBottom;
+    const shouldScroll = !isSameChat || state.forceScrollToBottom
+      || Number(lastMessage.sender_user_id || 0) === currentUserId();
 
     state.renderedMessagesKey = messagesKey;
     state.renderedChatId = state.activeChatId;
@@ -631,30 +631,28 @@ document.addEventListener("DOMContentLoaded", () => {
     // The sender line is shown only when the sender changes or a few minutes
     // passed; the full date stays available on hover.
     let previous = null;
-    elements.messages.innerHTML = messages.map((message) => {
-      const senderId = Number(message.sender_user_id || 0);
-      const isSelf = senderId === currentUserId();
-      const date = parseLocalDateTime(message.created);
-      const time = date && !Number.isNaN(date.getTime()) ? date.getTime() : null;
-      const isContinued = Boolean(previous) && previous.senderId === senderId
-        && time !== null && previous.time !== null
-        && time - previous.time >= 0 && time - previous.time < messageGroupWindowMs;
-      previous = { senderId, time };
+    messageScroller.render(() => {
+      elements.messages.innerHTML = messages.map((message) => {
+        const senderId = Number(message.sender_user_id || 0);
+        const isSelf = senderId === currentUserId();
+        const date = parseLocalDateTime(message.created);
+        const time = date && !Number.isNaN(date.getTime()) ? date.getTime() : null;
+        const isContinued = Boolean(previous) && previous.senderId === senderId
+          && time !== null && previous.time !== null
+          && time - previous.time >= 0 && time - previous.time < messageGroupWindowMs;
+        previous = { senderId, time };
 
-      const when = escapeHtml(formatMessageTime(message.created));
-      const meta = isSelf ? when : `${escapeHtml(message.sender_name || "")} · ${when}`;
+        const when = escapeHtml(formatMessageTime(message.created));
+        const meta = isSelf ? when : `${escapeHtml(message.sender_name || "")} · ${when}`;
 
-      return `
-        <div class="support-widget-message ${isSelf ? "is-self" : "is-other"}${isContinued ? " is-continued" : ""}">
-          ${isContinued ? "" : `<div class="support-widget-message-meta">${meta}</div>`}
-          <div class="support-widget-bubble" title="${escapeHtml(formatDate(message.created))}">${window.ManagerChatAudio.body(message)}</div>
-        </div>
-      `;
-    }).join("");
-
-    if (shouldScroll) {
-      elements.messages.scrollTop = elements.messages.scrollHeight;
-    }
+        return `
+          <div class="support-widget-message ${isSelf ? "is-self" : "is-other"}${isContinued ? " is-continued" : ""}">
+            ${isContinued ? "" : `<div class="support-widget-message-meta">${meta}</div>`}
+            <div class="support-widget-bubble" title="${escapeHtml(formatDate(message.created))}">${window.ManagerChatAudio.body(message)}</div>
+          </div>
+        `;
+      }).join("");
+    }, shouldScroll);
   }
 
   function renderTyping() {

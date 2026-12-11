@@ -2,9 +2,9 @@
 $resetChatPanel = !empty($_SESSION['manager']['reset_chat_panel']);
 unset($_SESSION['manager']['reset_chat_panel']);
 ?>
-<link rel="stylesheet" href="<?= url('assets/css/support_chats/widget.css?v=17'); ?>">
+<link rel="stylesheet" href="<?= url('assets/css/support_chats/widget.css?v=18'); ?>">
 <link rel="stylesheet" href="<?= url('assets/css/internal_chats/widget.css?v=7'); ?>">
-<link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=1">
+<link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=4">
 
 <div class="support-widget" id="supportWidget" data-bootstrap-url="<?= url('support_chat/bootstrap'); ?>" data-chat-url-base="<?= url('support_chat/show'); ?>" data-seen-url="<?= url('support_chat/seen'); ?>" data-ws-auth-url="<?= url('support_chat/wsAuth'); ?>" data-reset-panel="<?= $resetChatPanel ? 'true' : 'false'; ?>">
   <button class="support-widget-toggle" id="supportWidgetToggle" type="button" aria-expanded="false" aria-controls="supportWidgetPanel">
@@ -71,9 +71,11 @@ unset($_SESSION['manager']['reset_chat_panel']);
 
           <form class="support-widget-composer" id="supportWidgetComposer">
             <textarea class="form-control" id="supportWidgetInput" rows="2" aria-label="Mensagem para o suporte" placeholder="Escreva sua mensagem para o suporte..."></textarea>
-            <div class="support-widget-footer">
+            <div class="support-widget-footer" data-chat-composer-footer>
               <span id="supportWidgetConnection" class="support-widget-connection">Conectando...</span>
-              <button class="btn btn-primary btn-sm" id="supportWidgetSendButton" type="submit">Enviar</button>
+              <div class="chat-composer-actions" data-chat-composer-actions>
+                <button class="btn btn-primary btn-sm" id="supportWidgetSendButton" type="submit">Enviar</button>
+              </div>
             </div>
           </form>
         </div>
@@ -103,10 +105,12 @@ unset($_SESSION['manager']['reset_chat_panel']);
           </div>
 
           <form class="support-widget-composer internal-chat-composer" id="internalChatComposer">
-            <textarea class="form-control" id="internalChatInput" rows="2" placeholder="Escreva uma mensagem interna..." disabled></textarea>
-            <div class="support-widget-footer">
+            <textarea class="form-control" id="internalChatInput" rows="2" aria-label="Mensagem interna" placeholder="Escreva uma mensagem interna..." disabled></textarea>
+            <div class="support-widget-footer" data-chat-composer-footer>
               <span id="internalChatConnection" class="support-widget-connection">Carregando...</span>
-              <button class="btn btn-primary btn-sm" id="internalChatSendButton" type="submit" disabled>Enviar</button>
+              <div class="chat-composer-actions" data-chat-composer-actions>
+                <button class="btn btn-primary btn-sm" id="internalChatSendButton" type="submit" disabled>Enviar</button>
+              </div>
             </div>
           </form>
         </div>
@@ -132,5 +136,5 @@ $chatAudioTenantId = (int) (\App\Core\TenantContext::tenant()['id'] ?? 0);
 $chatAudioAssets = getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets';
 require $chatAudioAssets . '/chat_audio/config.php';
 ?>
-<script src="<?= url('assets/js/support_chats/widget.js?v=20'); ?>"></script>
-<script src="<?= url('assets/js/internal_chats/widget.js?v=11'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/widget.js?v=21'); ?>"></script>
+<script src="<?= url('assets/js/internal_chats/widget.js?v=12'); ?>"></script>

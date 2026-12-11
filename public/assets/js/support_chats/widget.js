@@ -67,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Touch devices: focusing the textarea would pop the virtual keyboard over the chat.
   const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
 
+  const messageScroller = window.ManagerChatAudio.createMessageScroller(elements.messages);
   const audioRecorder = window.ManagerChatAudio.create({
     form: elements.form,
     context: () => ({ channel: "support", chatId: chatId(), key: String(viewedChat()?.id || 0),
@@ -336,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     root.classList.toggle("is-support-thread-open", state.compactThreadOpen);
 
     if (state.compactThreadOpen) {
-      elements.messages.scrollTop = elements.messages.scrollHeight;
+      messageScroller.scrollToBottom();
       scheduleReadAcknowledgement();
     }
   }
@@ -382,17 +383,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const shouldScroll = state.renderedChatId !== id
-      || elements.messages.scrollHeight - elements.messages.scrollTop - elements.messages.clientHeight < 60;
+      || (Number(lastMessage.sender_user_id || 0) === currentUserId() && lastMessage.sender_role === "customer");
     state.renderedMessagesKey = messagesKey;
     state.renderedChatId = id;
 
-    elements.messages.innerHTML = messagesHtml(messages, (message) => (
-      Number(message.sender_user_id || 0) === currentUserId() && message.sender_role === "customer"
-    ));
-
-    if (shouldScroll) {
-      elements.messages.scrollTop = elements.messages.scrollHeight;
-    }
+    messageScroller.render(() => {
+      elements.messages.innerHTML = messagesHtml(messages, (message) => (
+        Number(message.sender_user_id || 0) === currentUserId() && message.sender_role === "customer"
+      ));
+    }, shouldScroll);
   }
 
   // A closed chat is read-only: the field and Enviar stay disabled.
