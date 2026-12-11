@@ -4,7 +4,7 @@ unset($_SESSION['manager']['reset_chat_panel']);
 ?>
 <link rel="stylesheet" href="<?= url('assets/css/support_chats/widget.css?v=17'); ?>">
 <link rel="stylesheet" href="<?= url('assets/css/internal_chats/widget.css?v=7'); ?>">
-<link rel="stylesheet" href="/manager_assets/helpers/voice-call.css?v=1">
+<link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=1">
 
 <div class="support-widget" id="supportWidget" data-bootstrap-url="<?= url('support_chat/bootstrap'); ?>" data-chat-url-base="<?= url('support_chat/show'); ?>" data-seen-url="<?= url('support_chat/seen'); ?>" data-ws-auth-url="<?= url('support_chat/wsAuth'); ?>" data-reset-panel="<?= $resetChatPanel ? 'true' : 'false'; ?>">
   <button class="support-widget-toggle" id="supportWidgetToggle" type="button" aria-expanded="false" aria-controls="supportWidgetPanel">
@@ -26,9 +26,6 @@ unset($_SESSION['manager']['reset_chat_panel']);
             <span class="chat-thread-status">Conectando ao suporte...</span>
           </span>
         </div>
-        <button class="chat-icon-button flex-shrink-0" id="supportWidgetCall" type="button" data-voice-call-channel="support" aria-label="Ligar para o suporte" title="Ligar para o suporte" hidden>
-          <i class="bi bi-telephone" aria-hidden="true"></i>
-        </button>
       </div>
       <div class="chat-header-current" id="internalChatHeaderCurrent" hidden>
         <button class="chat-icon-button chat-back" id="internalChatBack" type="button" aria-label="Voltar para a equipe" title="Voltar para a equipe">
@@ -40,9 +37,6 @@ unset($_SESSION['manager']['reset_chat_panel']);
             <span class="chat-thread-status">Carregando conversas internas...</span>
           </span>
         </div>
-        <button class="chat-icon-button flex-shrink-0" id="internalChatCall" type="button" data-voice-call-channel="internal" aria-label="Ligar para este contato" title="Ligar para este contato" hidden>
-          <i class="bi bi-telephone" aria-hidden="true"></i>
-        </button>
       </div>
       <button class="btn-close" id="supportWidgetClose" type="button" aria-label="Fechar"></button>
     </header>
@@ -133,10 +127,10 @@ unset($_SESSION['manager']['reset_chat_panel']);
 </div>
 
 <?php
-$voiceCallSession = 'manager';
-$voiceCallTenantId = (int) (\App\Core\TenantContext::tenant()['id'] ?? 0);
-$voiceCallAssets = getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets';
-require $voiceCallAssets . '/voice_call/panel.php';
+$chatAudioSession = 'manager';
+$chatAudioTenantId = (int) (\App\Core\TenantContext::tenant()['id'] ?? 0);
+$chatAudioAssets = getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets';
+require $chatAudioAssets . '/chat_audio/config.php';
 ?>
-<script src="<?= url('assets/js/support_chats/widget.js?v=19'); ?>"></script>
-<script src="<?= url('assets/js/internal_chats/widget.js?v=10'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/widget.js?v=20'); ?>"></script>
+<script src="<?= url('assets/js/internal_chats/widget.js?v=11'); ?>"></script>

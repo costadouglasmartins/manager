@@ -173,8 +173,9 @@ class InternalChatController extends Controller
 		$tenantId = (int) ($tenant['id'] ?? 0);
 		$chatId = (int) ($input['chat_id'] ?? 0);
 		$messageText = trim((string) ($input['message'] ?? ''));
+        $audioToken = (string) ($input['audio_token'] ?? '');
 
-		if ($chatId <= 0 || $messageText === '')
+		if ($chatId <= 0 || ($messageText === '' && $audioToken === ''))
 			{
 			$this->json([
 				'error' => 'invalid_message',
@@ -183,7 +184,11 @@ class InternalChatController extends Controller
 			}
 
 		$model = new InternalChat();
-		$message = $model->createMessage($chatId, $tenantId, $userId, (string) ($user['name'] ?? $user['username'] ?? ''), $messageText);
+		try {
+            $message = $model->createMessage($chatId, $tenantId, $userId, (string) ($user['name'] ?? $user['username'] ?? ''), $messageText, $audioToken);
+        } catch (\DomainException $error) {
+            $this->json(['message' => $error->getMessage()], $error->getCode());
+        }
 
 		if (!$message)
 			{

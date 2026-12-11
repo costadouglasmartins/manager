@@ -372,7 +372,7 @@ server {
     }
     location ^~ /manager_assets/fullcalendar/   { location ~* \.js$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/autocomplete/   { location ~* \.js$ { try_files $uri =404; } return 404; }
-    location ^~ /manager_assets/helpers/        { location ~* \.js$ { try_files $uri =404; } return 404; }
+    location ^~ /manager_assets/chat_audio/helpers/ { location ~* \.(?:js|css)$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/masks/          { location ~* \.js$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/richtexteditor/ { location ~* \.js$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/viacep/         { location ~* \.js$ { try_files $uri =404; } return 404; }

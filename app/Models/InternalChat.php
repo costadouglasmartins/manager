@@ -2,9 +2,13 @@
 
 namespace App\Models;
 
+use ManagerShared\ChatAudio\AudioMessage;
+
 use App\Core\Model;
 use App\Services\UserPresenceService;
 use PDO;
+
+require_once (getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets') . '/chat_audio/AudioMessage.php';
 
 class InternalChat extends Model
 	{
@@ -345,14 +349,19 @@ class InternalChat extends Model
 		$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
 		$stmt->execute();
 
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		return (new AudioMessage($this->db))->enrich('internal', $stmt->fetchAll(PDO::FETCH_ASSOC));
 		}
 
 	/**
 	 * Creates a new internal chat message.
 	 */
-	public function createMessage(int $chatId, int $tenantId, int $senderUserId, string $senderName, string $message): ?array
+	public function createMessage(int $chatId, int $tenantId, int $senderUserId, string $senderName, string $message, string $audioToken = ''): ?array
 		{
+        if ($audioToken !== '') {
+            if (!$this->findChatForParticipant($chatId, $tenantId, $senderUserId)) return null;
+            return (new AudioMessage($this->db))->publish($audioToken, 'internal', $chatId, $senderUserId, $tenantId,
+                fn() => $this->createMessage($chatId, $tenantId, $senderUserId, $senderName, 'Mensagem de áudio'));
+        }
 		$message = trim($message);
 		if ($message === '' || !$this->findChatForParticipant($chatId, $tenantId, $senderUserId))
 			{
@@ -362,7 +371,8 @@ class InternalChat extends Model
 		$messagesTable = $this->managerTable('internal_chat_messages');
 		$chatsTable = $this->managerTable('internal_chats');
 
-		$this->db->beginTransaction();
+		$ownsTransaction = !$this->db->inTransaction();
+        if ($ownsTransaction) $this->db->beginTransaction();
 
 		try
 			{
@@ -386,11 +396,11 @@ class InternalChat extends Model
 			");
 			$stmt->execute(['chat_id' => $chatId]);
 
-			$this->db->commit();
+			if ($ownsTransaction) $this->db->commit();
 			}
 		catch (\Throwable $e)
 			{
-			$this->db->rollBack();
+			if ($ownsTransaction) $this->db->rollBack();
 			return null;
 			}
 

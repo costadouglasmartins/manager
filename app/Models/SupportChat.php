@@ -2,8 +2,12 @@
 
 namespace App\Models;
 
+use ManagerShared\ChatAudio\AudioMessage;
+
 use App\Core\Model;
 use PDO;
+
+require_once (getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets') . '/chat_audio/AudioMessage.php';
 
 class SupportChat extends Model
 	{
@@ -261,7 +265,7 @@ class SupportChat extends Model
 		$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
 		$stmt->execute();
 
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		return (new AudioMessage($this->db))->enrich('support', $stmt->fetchAll(PDO::FETCH_ASSOC));
 		}
 
 	/**

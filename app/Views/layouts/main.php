@@ -15,7 +15,7 @@ $userPresence = is_array($userPresence) ? $userPresence : \App\Services\UserPres
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="/manager_assets/helpers/helper.js?v=3"></script>
+  <script src="/manager_assets/chat_audio/helpers/helper.js?v=3"></script>
   <script>
     AppTheme.initialize({ storageKey: "theme-manager" });
   </script>

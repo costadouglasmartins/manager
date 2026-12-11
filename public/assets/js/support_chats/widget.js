@@ -19,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
     panel: document.getElementById("supportWidgetPanel"),
     supportPane: document.getElementById("supportWidgetSupportPane"),
     threadIdentity: document.getElementById("supportWidgetThreadIdentity"),
-    call: document.getElementById("supportWidgetCall"),
     back: document.getElementById("supportWidgetBack"),
     chatList: document.getElementById("supportWidgetChatList"),
     chatsCount: document.getElementById("supportWidgetChatsCount"),
@@ -67,6 +66,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const compactQuery = window.matchMedia("(max-width: 767.98px)");
   // Touch devices: focusing the textarea would pop the virtual keyboard over the chat.
   const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
+
+  const audioRecorder = window.ManagerChatAudio.create({
+    form: elements.form,
+    context: () => ({ channel: "support", chatId: chatId(), key: String(viewedChat()?.id || 0),
+      writable: !isReadOnly(), connected: state.socketAuthenticated }),
+    send: (audioToken, targetChatId) => window.ManagerChatAudio.socketSend(state.socket, {
+      type: "send_message", chat_id: targetChatId || null, audio_token: audioToken,
+    }),
+  });
 
   function readStoredValue(key) {
     try {
@@ -192,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <div class="support-widget-message ${isSelf ? "is-self" : "is-other"}${isContinued ? " is-continued" : ""}">
           ${isContinued ? "" : `<div class="support-widget-message-meta">${meta}</div>`}
-          <div class="support-widget-bubble" title="${escapeHtml(formatDate(message.created))}">${escapeHtml(message.message_text || "")}</div>
+          <div class="support-widget-bubble" title="${escapeHtml(formatDate(message.created))}">${window.ManagerChatAudio.body(message)}</div>
         </div>
       `;
     }).join("");
@@ -277,6 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function setConnectionStatus(label, isOnline) {
+    audioRecorder.update();
     elements.connection.textContent = label;
     elements.connection.classList.toggle("text-success", Boolean(isOnline));
     elements.connection.classList.toggle("text-muted", !isOnline);
@@ -388,6 +397,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // A closed chat is read-only: the field and Enviar stay disabled.
   function renderComposer() {
+    audioRecorder.update();
     const readOnly = isReadOnly();
 
     elements.input.disabled = readOnly;
@@ -402,10 +412,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const chat = viewedChat();
-    const canCall = chat?.status === "open" && Number(chat.attendant_user_id) > 0
-      && Number(chat.attendant_user_id) !== currentUserId();
-    elements.call.hidden = !canCall;
-    elements.call.dataset.voiceCallChatId = canCall ? String(chat.id) : "";
     const name = attendantName(chat);
     let status = "offline";
     let avatar = '<i class="bi bi-headset"></i>';
