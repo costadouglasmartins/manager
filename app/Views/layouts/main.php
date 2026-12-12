@@ -19,13 +19,13 @@ $userPresence = is_array($userPresence) ? $userPresence : \App\Services\UserPres
   <script>
     AppTheme.initialize({ storageKey: "theme-manager" });
   </script>
-  <link rel="stylesheet" href="/manager_assets/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/manager_assets/bootstrap/images/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/manager_assets/bootstrap/v5.3.8/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/manager_assets/bootstrap/v5.3.8/images/bootstrap-icons.min.css">
   <link rel="stylesheet" href="<?= url('assets/css/main.css?v=13'); ?>">
   <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
-  <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/images/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/images/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/manager_assets/bootstrap/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/v5.3.8/images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/v5.3.8/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/manager_assets/bootstrap/v5.3.8/images/favicon-16x16.png">
   <link rel="manifest" href="<?= url('/site.webmanifest'); ?>">
   <title>Manager - <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 </head>
@@ -44,7 +44,7 @@ $userPresence = is_array($userPresence) ? $userPresence : \App\Services\UserPres
     </div>
   </main>
   
-  <script src="/manager_assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/manager_assets/bootstrap/v5.3.8/js/bootstrap.bundle.min.js"></script>
   <script src="<?= url('assets/js/menu.js?v=4'); ?>"></script>
   <script src="<?= url('assets/js/main.js?v=5'); ?>"></script>
   <?php if ($isAuthenticated): ?>

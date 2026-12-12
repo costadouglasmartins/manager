@@ -20,7 +20,7 @@ $renderMenuItems = static function (array $menuItems) use (&$renderMenuItems): v
   <div class="container-fluid app-navbar-container">
     <a class="navbar-brand app-brand d-flex align-items-center" href="<?= url('/'); ?>">
       <!--<i class="bi bi-boxes me-2"></i>-->
-      <span class="app-brand-mark"><img src="/manager_assets/bootstrap/images/favicon-32x32.png" alt=""></span>
+      <span class="app-brand-mark"><img src="/manager_assets/bootstrap/v5.3.8/images/favicon-32x32.png" alt=""></span>
       <!--<span class="app-brand-text">Manager</span>-->
     </a>
 
