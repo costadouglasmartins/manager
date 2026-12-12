@@ -6,6 +6,7 @@ use ManagerShared\ChatAudio\AudioMessage;
 
 use App\Core\Model;
 use App\Services\UserPresenceService;
+use App\Services\InternalChatRecordingService;
 use PDO;
 
 require_once (getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets') . '/chat_audio/AudioMessage.php';
@@ -490,7 +491,7 @@ class InternalChat extends Model
 	/**
 	 * Stores the current participant typing state for a few seconds.
 	 */
-	public function setTypingState(int $chatId, int $tenantId, int $userId, bool $isTyping): bool
+	public function setTypingState(int $chatId, int $tenantId, int $userId, bool $isTyping, bool $isRecording = false): bool
 		{
 		if (!$this->findChatForParticipant($chatId, $tenantId, $userId))
 			{
@@ -514,7 +515,8 @@ class InternalChat extends Model
 			'user_id' => $userId,
 		]);
 
-		return $stmt->rowCount() > 0;
+		InternalChatRecordingService::setRecording($tenantId, $chatId, $userId, $isTyping && $isRecording);
+		return true;
 		}
 
 	/**
@@ -554,7 +556,14 @@ class InternalChat extends Model
 			'current_user_id' => $currentUserId,
 		]);
 
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$recording = InternalChatRecordingService::recordingUsers($tenantId, $chatId);
+		foreach ($users as &$user)
+			{
+			$user['is_recording'] = isset($recording[(int) $user['id']]);
+			}
+		unset($user);
+		return $users;
 		}
 
 	/**

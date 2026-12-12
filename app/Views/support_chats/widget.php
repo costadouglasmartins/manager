@@ -136,5 +136,5 @@ $chatAudioTenantId = (int) (\App\Core\TenantContext::tenant()['id'] ?? 0);
 $chatAudioAssets = getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets';
 require $chatAudioAssets . '/chat_audio/config.php';
 ?>
-<script src="<?= url('assets/js/support_chats/widget.js?v=21'); ?>"></script>
-<script src="<?= url('assets/js/internal_chats/widget.js?v=12'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/widget.js?v=22'); ?>"></script>
+<script src="<?= url('assets/js/internal_chats/widget.js?v=13'); ?>"></script>

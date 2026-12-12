@@ -225,6 +225,7 @@ class InternalChatController extends Controller
 		$tenantId = (int) ($tenant['id'] ?? 0);
 		$chatId = (int) ($input['chat_id'] ?? 0);
 		$isTyping = filter_var($input['is_typing'] ?? false, FILTER_VALIDATE_BOOLEAN);
+		$isRecording = filter_var($input['is_recording'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
 		if ($chatId <= 0)
 			{
@@ -235,7 +236,7 @@ class InternalChatController extends Controller
 			}
 
 		$model = new InternalChat();
-		if (!$model->setTypingState($chatId, $tenantId, $userId, $isTyping))
+		if (!$model->setTypingState($chatId, $tenantId, $userId, $isTyping, $isRecording))
 			{
 			$this->json([
 				'error' => 'typing_not_updated',

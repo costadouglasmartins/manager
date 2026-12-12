@@ -57,7 +57,10 @@ document.addEventListener("DOMContentLoaded", () => {
     typingPollTimer: null,
     typingTimer: null,
     lastTypingState: false,
+    recordingChatId: null,
     lastTypingSentAt: 0,
+    typingRequest: Promise.resolve(),
+    typingVersions: new Map(),
     renderedMessagesKey: "",
     renderedChatId: 0,
     forceScrollToBottom: false,
@@ -75,6 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const messageScroller = window.ManagerChatAudio.createMessageScroller(elements.messages);
   const audioRecorder = window.ManagerChatAudio.create({
     form: elements.form,
+    onRecordingChange: sendRecording,
     context: () => ({ channel: "internal", chatId: state.activeChatId,
       key: String(state.activeChatId), writable: Boolean(state.activeChat && state.activeChat.status === "active"), connected: true }),
     send: async (audioToken, targetChatId) => {
@@ -661,22 +665,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const typingUsers = state.typingUsers || [];
-    const names = typingUsers
-      .map((user) => user.name || user.username || "Usuário")
-      .filter((name) => String(name || "").trim() !== "");
-
-    if (!names.length) {
-      elements.typing.textContent = "";
-      return;
-    }
-
-    if (names.length === 1) {
-      elements.typing.textContent = `${names[0]} está digitando...`;
-      return;
-    }
-
-    elements.typing.textContent = `${names.slice(0, 2).join(", ")} estão digitando...`;
+    elements.typing.textContent = window.ManagerChatAudio.activityText(state.typingUsers || []);
   }
 
   async function openChat(chatId) {
@@ -774,7 +763,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  function sendRecording(isRecording, captured) {
+    state.recordingChatId = isRecording ? captured.chatId : null;
+    state.lastTypingState = false;
+    updateTypingState(isRecording, captured.chatId, isRecording);
+  }
+
   function sendTyping(isTyping) {
+    if (state.recordingChatId !== null) return;
     const now = Date.now();
     const shouldRefreshTyping = isTyping && state.lastTypingState === isTyping && (now - state.lastTypingSentAt) > 2500;
 
@@ -794,16 +790,24 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTypingState(isTyping);
   }
 
-  async function updateTypingState(isTyping) {
-    if (!typingUrl || !state.activeChatId) {
+  async function updateTypingState(isTyping, targetChatId = state.activeChatId, isRecording = false) {
+    if (!typingUrl || !targetChatId) {
       return;
     }
 
     try {
-      const payload = await postJson(typingUrl, {
-        chat_id: state.activeChatId,
-        is_typing: Boolean(isTyping),
+      const version = (state.typingVersions.get(targetChatId) || 0) + 1;
+      state.typingVersions.set(targetChatId, version);
+      state.typingRequest = state.typingRequest.catch(() => {}).then(() => {
+        if (state.typingVersions.get(targetChatId) !== version) return null;
+        return postJson(typingUrl, {
+          chat_id: targetChatId,
+          is_typing: Boolean(isTyping),
+          is_recording: Boolean(isRecording),
+        });
       });
+      const payload = await state.typingRequest;
+      if (!payload || Number(state.activeChatId) !== Number(targetChatId)) return;
 
       state.typingUsers = payload.typingUsers || [];
       renderTyping();
@@ -883,6 +887,7 @@ document.addEventListener("DOMContentLoaded", () => {
               id: Number(payload.user_id || 0),
               name: payload.user_name || payload.username || "Usuário",
               username: payload.username || "",
+              is_recording: Boolean(payload.is_recording),
             }];
           } else if (!payload.is_typing) {
             state.typingUsers = [];

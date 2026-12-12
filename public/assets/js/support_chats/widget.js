@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reconnectDelay: 1200,
     typingTimer: null,
     lastTypingState: false,
+    recordingChatId: null,
     // 0 shows the active chat (or a new one); a closed chat id shows it read-only.
     viewedChatId: 0,
     viewedPayload: null,
@@ -67,9 +68,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Touch devices: focusing the textarea would pop the virtual keyboard over the chat.
   const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
 
+  const showActivity = window.ManagerChatAudio.createActivityIndicator(elements.typing);
   const messageScroller = window.ManagerChatAudio.createMessageScroller(elements.messages);
   const audioRecorder = window.ManagerChatAudio.create({
     form: elements.form,
+    onRecordingChange: sendRecording,
     context: () => ({ channel: "support", chatId: chatId(), key: String(viewedChat()?.id || 0),
       writable: !isReadOnly(), connected: state.socketAuthenticated }),
     send: (audioToken, targetChatId) => window.ManagerChatAudio.socketSend(state.socket, {
@@ -757,7 +760,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (payload.type === "typing") {
           if (!isReadOnly() && Number(payload.chat_id) === chatId()) {
-            elements.typing.textContent = payload.is_typing ? `${payload.user_name || "Atendente"} está digitando...` : "";
+            showActivity(payload.is_typing ? [{ ...payload, user_name: payload.user_name || "Atendente" }] : []);
           }
           return;
         }
@@ -803,7 +806,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function sendRecording(isRecording, captured) {
+    state.recordingChatId = isRecording ? captured.chatId : null;
+    state.lastTypingState = false;
+    sendSocketMessage({
+      type: "typing", chat_id: captured.chatId,
+      is_typing: isRecording, is_recording: isRecording,
+    });
+  }
+
   function sendTyping(isTyping) {
+    if (state.recordingChatId !== null) return;
     const id = chatId();
     if (state.lastTypingState === isTyping) {
       return;
