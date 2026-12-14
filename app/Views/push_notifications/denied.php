@@ -1,0 +1,1 @@
+<div class="alert alert-warning" role="alert">Esta notificação não está disponível para a conta e o tenant selecionados. Se você utiliza mais de um tenant, selecione o destinatário da notificação e abra o link novamente.</div>

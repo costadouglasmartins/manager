@@ -284,6 +284,17 @@ class UserController extends Controller
 
 		if (!empty($currentUser))
 			{
+			$pushHash = $_SESSION['manager']['push_endpoint_hash'] ?? $_COOKIE['manager_push_device'] ?? '';
+			if (is_string($pushHash) && preg_match('/^[a-f0-9]{64}$/', $pushHash))
+				{
+				$pushDb = \App\Core\Database::getManagerConnection();
+				$exists = $pushDb->query("SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='push_subscriptions'")->fetchColumn();
+				if ($exists)
+					{
+					$stmt = $pushDb->prepare('UPDATE push_subscriptions SET active=0,modified=NOW() WHERE endpoint_hash=? AND user_id=?');
+					$stmt->execute([$pushHash,(int) $currentUser['id']]);
+					}
+				}
 			(new UserPresenceService())->markOffline((int) ($currentUser['id'] ?? 0));
 			$this->writeAuthenticationLog('logout', $currentUser, $currentTenant, [
 				'tenant_selection' => $currentTenant ? 'selected' : 'none',

@@ -113,6 +113,9 @@ $renderMenuItems = static function (array $menuItems) use (&$renderMenuItems): v
               <li><hr class="dropdown-divider app-account-divider" /></li>
               <li><a class="dropdown-item app-account-action" href="<?= url('user/edit/' . (int) ($managerUser['id'] ?? 0)); ?>"><i class="bi bi-person-lines-fill" aria-hidden="true"></i>Meus dados</a></li>
               <li><hr class="dropdown-divider app-account-divider" /></li>
+              <?php if ($hasTenantContext): ?>
+                <li><a class="dropdown-item app-account-action" href="<?= url('push_notification'); ?>"><i class="bi bi-bell" aria-hidden="true"></i>Notificações</a></li>
+              <?php endif; ?>
               <li><a class="dropdown-item app-account-action" href="<?= url('user/logout'); ?>" onclick="return confirm('Tem certeza que deseja sair?');"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair da conta</a></li>
             <?php else: ?>
               <li><a class="dropdown-item app-account-action" href="<?= url('user/login'); ?>">Entrar</a></li>
